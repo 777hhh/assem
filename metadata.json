@@ -1,0 +1,5 @@
+{
+  "name": "Polyglot Assembler",
+  "description": "A powerful tool to convert high-level programming languages (C, C++, Rust, Python, etc.) into various assembly architectures (x86, ARM, RISC-V, MIPS) using Gemini AI.",
+  "requestFramePermissions": []
+}
