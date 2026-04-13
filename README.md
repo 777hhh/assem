@@ -1,46 +1,51 @@
 # Polyglot Assembler
 
-A powerful AI-powered tool to convert high-level programming languages into various assembly architectures.
+כלי עוצמתי להמרת שפות תכנות עיליות לארכיטקטורות אסמבלי שונות.
 
-## Features
-- Convert from C, C++, Rust, Python, Go, Swift, Java.
-- Target x86, ARM, RISC-V, MIPS, WebAssembly.
-- Powered by Gemini 3.1 Pro.
-- Modern, responsive UI.
+## תכונות
+- המרה מ-C, C++, Rust, Python, Go, Swift, Java.
+- תמיכה ב-x86, ARM, RISC-V, MIPS, WebAssembly.
+- מבוסס על Compiler Explorer (Godbolt) API - אין צורך במפתח API.
+- ממשק מודרני ורספונסיבי.
+- דיבאגר ואמולטור מובנה להרצה מקומית.
 
-## Local Installation
+## התקנה מקומית
 
-To run this project on your computer, follow these simple steps:
+כדי להריץ את הפרויקט במחשב שלך, בצע את הצעדים הבאים:
 
-### 1. Prerequisites
-- **Node.js**: Make sure you have Node.js installed (v18 or higher recommended). Download it from [nodejs.org](https://nodejs.org/).
+### 1. דרישות קדם
+- **Node.js**: וודא שמותקן אצלך Node.js (גרסה 18 ומעלה). ניתן להוריד מ-[nodejs.org](https://nodejs.org/).
 
-### 2. Setup
-1. Extract the ZIP file to a folder.
-2. Open a terminal (Command Prompt or PowerShell on Windows, Terminal on Mac/Linux) in that folder.
-3. Install the dependencies:
+### 2. הגדרה
+1. חלץ את קובץ ה-ZIP לתיקייה.
+2. פתח טרמינל בתיקייה זו.
+3. התקן את התלויות:
    ```bash
    npm install
    ```
 
-### 3. Configuration
-1. Create a file named `.env` in the root directory.
-2. Add your Gemini API Key:
-   ```env
-   GEMINI_API_KEY=your_api_key_here
-   ```
-   *You can get a free API key from [Google AI Studio](https://aistudio.google.com/).*
-
-### 4. Run the App
-Start the development server:
+### 3. הרצת האפליקציה
+הפעל את שרת הפיתוח:
 ```bash
 npm run dev
 ```
-The app will be available at `http://localhost:3000`.
+האפליקציה תהיה זמינה בכתובת `http://localhost:3000`.
 
-## Build for Production
-To create a production-ready build:
+## פריסה ל-Vercel (אתר רגיל)
+
+ניתן להפוך את הפרויקט לאתר אינטרנט רגיל ב-Vercel בקלות:
+
+1. העלה את הקוד ל-GitHub (ללא תיקיית `.git` המקורית אם קיימת).
+2. התחבר ל-[Vercel](https://vercel.com/).
+3. צור פרויקט חדש ובחר את המאגר (Repository) שלך.
+4. Vercel יזהה אוטומטית שמדובר בפרויקט Vite.
+5. לחץ על **Deploy**.
+
+האתר יהיה זמין בכתובת שתקבל מ-Vercel.
+
+## בנייה לייצור (Build)
+כדי ליצור גרסה מוכנה להפצה:
 ```bash
 npm run build
 ```
-The output will be in the `dist` folder.
+התוצרים יהיו בתיקיית `dist`.

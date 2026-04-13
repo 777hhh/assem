@@ -1,54 +1,8 @@
-import { GoogleGenAI } from "@google/genai";
-
 export interface CompileResult {
   asm: string;
   stdout: string;
   stderr: string;
   exitCode: number;
-}
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-export async function convertToAssemblyWithGemini(
-  sourceCode: string,
-  sourceLang: string,
-  targetArch: string
-): Promise<string> {
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
-      contents: `Convert the following ${sourceLang} code to ${targetArch} assembly. 
-      Provide ONLY the assembly code, no explanations or markdown formatting.
-      
-      Code:
-      ${sourceCode}`,
-    });
-    return response.text || "";
-  } catch (error) {
-    console.error("Gemini Error:", error);
-    return `; Gemini Error: ${error instanceof Error ? error.message : String(error)}`;
-  }
-}
-
-export async function convertToHighLevelWithGemini(
-  asmCode: string,
-  targetLang: string,
-  arch: string
-): Promise<string> {
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
-      contents: `Convert the following ${arch} assembly code back to high-level ${targetLang} code.
-      Provide ONLY the ${targetLang} code, no explanations or markdown formatting.
-      
-      Assembly:
-      ${asmCode}`,
-    });
-    return response.text || "";
-  } catch (error) {
-    console.error("Gemini Decompile Error:", error);
-    return `// Gemini Error: ${error instanceof Error ? error.message : String(error)}`;
-  }
 }
 
 export async function convertToAssembly(

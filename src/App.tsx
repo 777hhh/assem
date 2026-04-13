@@ -46,7 +46,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { convertToAssembly, convertToAssemblyWithGemini, convertToHighLevelWithGemini, type CompileResult } from "./lib/gemini";
+import { convertToAssembly, type CompileResult } from "./lib/gemini";
 import { cn } from "@/lib/utils";
 
 const SOURCE_LANGUAGES = [
@@ -1393,8 +1393,6 @@ export default function App() {
   const [assemblyCode, setAssemblyCode] = useState("");
   const [compileResult, setCompileResult] = useState<CompileResult | null>(null);
   const [isCompiling, setIsCompiling] = useState(false);
-  const [isDecompiling, setIsDecompiling] = useState(false);
-  const [conversionMode, setConversionMode] = useState<"godbolt" | "gemini">("godbolt");
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [copied, setCopied] = useState(false);
 
@@ -1420,15 +1418,9 @@ export default function App() {
   const handleConvert = async () => {
     setIsCompiling(true);
     try {
-      if (conversionMode === "gemini") {
-        const asm = await convertToAssemblyWithGemini(sourceCode, sourceLang, targetArch);
-        setAssemblyCode(asm);
-        setCompileResult({ asm, stdout: "", stderr: "", exitCode: 0 });
-      } else {
-        const result = await convertToAssembly(sourceCode, sourceLang, targetArch);
-        setAssemblyCode(result.asm);
-        setCompileResult(result);
-      }
+      const result = await convertToAssembly(sourceCode, sourceLang, targetArch);
+      setAssemblyCode(result.asm);
+      setCompileResult(result);
     } catch (error) {
       setAssemblyCode("; Error: Failed to convert code.\n; " + (error instanceof Error ? error.message : String(error)));
       setCompileResult(null);
@@ -1437,32 +1429,11 @@ export default function App() {
     }
   };
 
-  const handleDecompile = async () => {
-    if (!assemblyCode.trim()) return;
-    setIsDecompiling(true);
-    try {
-      const highLevel = await convertToHighLevelWithGemini(assemblyCode, sourceLang, targetArch);
-      setSourceCode(highLevel);
-    } catch (error) {
-      console.error("Decompile error:", error);
-    } finally {
-      setIsDecompiling(false);
-    }
-  };
-
   const handleLocalAssemblyRun = async () => {
     if (!sourceCode.trim()) return;
     setIsCompiling(true);
     try {
-      // Always use Godbolt for local run if possible to get better ASM, 
-      // but if offline, we'd need a fallback. For now, just convert and open debugger.
-      let result;
-      if (conversionMode === "gemini") {
-        const asm = await convertToAssemblyWithGemini(sourceCode, sourceLang, targetArch);
-        result = { asm, stdout: "", stderr: "", exitCode: 0 };
-      } else {
-        result = await convertToAssembly(sourceCode, sourceLang, targetArch);
-      }
+      const result = await convertToAssembly(sourceCode, sourceLang, targetArch);
       setAssemblyCode(result.asm);
       setCompileResult(result);
       setActiveTool("debugger");
@@ -1554,17 +1525,6 @@ export default function App() {
               placeholder="// Paste your high-level code here..."
             />
             <div className="absolute bottom-6 right-6 flex items-center gap-3">
-              <Select value={conversionMode} onValueChange={(v: any) => setConversionMode(v)}>
-                <SelectTrigger className="w-32 h-12 bg-black/40 border-white/10 text-[10px] font-bold uppercase skew-x-[-12deg]">
-                  <div className="skew-x-[12deg]">
-                    <SelectValue placeholder="Mode" />
-                  </div>
-                </SelectTrigger>
-                <SelectContent className="bg-zinc-900 border-white/10 text-white">
-                  <SelectItem value="godbolt" className="text-[10px] uppercase font-bold focus:bg-brand-primary focus:text-black cursor-pointer">Godbolt (Fast)</SelectItem>
-                  <SelectItem value="gemini" className="text-[10px] uppercase font-bold focus:bg-brand-primary focus:text-black cursor-pointer">Gemini (AI)</SelectItem>
-                </SelectContent>
-              </Select>
               <Button 
                 size="sm" 
                 variant="outline" 
@@ -1612,15 +1572,6 @@ export default function App() {
               <CardTitle className="text-xs font-bold uppercase tracking-widest text-zinc-100">Assembly Output</CardTitle>
             </div>
             <div className="flex items-center gap-2">
-              <Button 
-                size="sm" 
-                variant="outline" 
-                onClick={handleDecompile}
-                disabled={isDecompiling || !assemblyCode}
-                className="border-brand-secondary/30 text-brand-secondary hover:bg-brand-secondary/10 h-8 px-4 font-bold"
-              >
-                {isDecompiling ? <Loader2 className="w-3 h-3 mr-2 animate-spin" /> : <RefreshCw className="w-3 h-3 mr-2" />} DECOMPILE
-              </Button>
               {compileResult && (compileResult.stdout || compileResult.stderr) && (
                 <Button 
                   size="sm" 
